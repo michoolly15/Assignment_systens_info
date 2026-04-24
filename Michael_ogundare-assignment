@@ -1,0 +1,65 @@
+#"To create the script first using the below commands."
+nano system_info.sh
+# "The script that will pull the systems info."
+
+#!/bin/bash   #shebang
+
+# "Define log file"
+LOG_FILE="/var/log/system_info.log"
+
+echo "=====================================" >> $LOG_FILE
+echo "System Information Report - $(date)" >> $LOG_FILE
+echo "=====================================" >> $LOG_FILE
+
+# "Hostname"
+echo "Hostname: $(hostname)" >> $LOG_FILE
+
+# "OS Information"
+echo "OS Version:" >> $LOG_FILE
+cat /etc/os-release | grep PRETTY_NAME >> $LOG_FILE
+
+# "Uptime"
+echo "Uptime:" >> $LOG_FILE
+uptime >> $LOG_FILE
+
+# "CPU Info"
+echo "CPU Information:" >> $LOG_FILE
+lscpu | grep "Model name" >> $LOG_FILE
+
+# "Memory Usage"
+echo "Memory Usage:" >> $LOG_FILE
+free -h >> $LOG_FILE
+
+# "Disk Usage"
+echo "Disk Usage:" >> $LOG_FILE
+df -h >> $LOG_FILE
+
+# "Top 5 Processes by CPU"
+echo "Top 5 CPU Consuming Processes:" >> $LOG_FILE
+ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 6 >> $LOG_FILE
+
+# "Network Info"
+echo "Network Information:" >> $LOG_FILE
+ip a | grep inet >> $LOG_FILE
+
+echo "Report Completed" >> $LOG_FILE
+echo "" >> $LOG_FILE
+
+
+
+#"To make the script executable, run this command"
+chmod +x system_info.sh
+
+
+#"To verify the command if its works"
+
+./system_info.sh
+
+#"Check the output"
+
+cat /var/log/system_info.log
+
+# Edit the crontab
+crontab -e
+# To run every 2 hours
+* */2 * * * /path/to/system_info.sh
